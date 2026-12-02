@@ -33,7 +33,7 @@ include __DIR__ . "/../layouts/sidebar.php";
                         <label for="sex">Sex <span class="text-danger">*</span></label>
                         <select class="form-select" id="sex" name="sex" required>
                             <option value="" <?= $v('sex') === '' ? 'selected' : '' ?> disabled>Choose sex</option>
-                            <?php foreach ["Male", "Female"] as $option): ?><option value="<?= $option ?>" <?= $v('sex') === $option ? 'selected' : '' ?>><?= $option ?></option><?php endforeach; ?>
+                            <?php foreach (["Male", "Female"] as $option): ?><option value="<?= $option ?>" <?= $v('sex') === $option ? 'selected' : '' ?>><?= $option ?></option><?php endforeach; ?>
                         </select>
                         <?php if (!empty($errors['sex'])): ?><small class="field-error"><?= htmlspecialchars($errors['sex']) ?></small><?php endif; ?>
                     </div>
