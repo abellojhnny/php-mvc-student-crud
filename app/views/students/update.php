@@ -1,78 +1,50 @@
-<?php $s = $student ?? []; $v = fn($k) => htmlspecialchars($s[$k] ?? ""); ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $title ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-          rel="stylesheet"
-          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjs04ProIW7wvR9gXkI7J0Ga2XVsw53Yke2bsdkBbjmmiX"
-          crossorigin="anonymous">
-</head>
-<body class="bg-light">
-<main class="container py-5" style="max-width: 720px">
-    <div class="card border-0 shadow-lg">
-        <h5 class="card-header bg-primary py-3 text-white"><?= $title ?></h5>
-        <div class="card-body p-4">
-            <?php if (!empty($errors)): ?>
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        <?php foreach ($errors as $e): ?>
-                            <li><?= htmlspecialchars($e) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            <?php endif; ?>
-
-            <form method="post" class="row g-3">
-                <div class="col-md-6">
-                    <label for="first_name" class="form-label">First name</label>
-                    <input type="text" class="form-control" id="first_name" name="first_name"
-                           maxlength="100" value="<?= $v("first_name") ?>" required>
-                </div>
-
-                <div class="col-md-6">
-                    <label for="middle_name" class="form-label">Middle name</label>
-                    <input type="text" class="form-control" id="middle_name" name="middle_name"
-                           maxlength="100" value="<?= $v("middle_name") ?>">
-                </div>
-
-                <div class="col-md-8">
-                    <label for="last_name" class="form-label">Last name</label>
-                    <input type="text" class="form-control" id="last_name" name="last_name"
-                           maxlength="100" value="<?= $v("last_name") ?>" required>
-                </div>
-
-                <div class="col-md-4">
-                    <label for="suffix" class="form-label">Suffix</label>
-                    <input type="text" class="form-control" id="suffix" name="suffix"
-                           maxlength="20" placeholder="Jr., III" value="<?= $v("suffix") ?>">
-                </div>
-
-                <div class="col-md-6">
-                    <label for="sex" class="form-label">Sex</label>
-                    <select class="form-select" id="sex" name="sex" required>
-                        <option value="" disabled <?= $v("sex") === "" ? "selected" : "" ?>>Choose...</option>
-                        <?php foreach (["Male", "Female"] as $opt): ?>
-                            <option <?= $v("sex") === $opt ? "selected" : "" ?>><?= $opt ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="col-md-6">
-                    <label for="birth_day" class="form-label">Birth day</label>
-                    <input type="date" class="form-control" id="birth_day" name="birth_day"
-                           value="<?= $v("birth_day") ?>" required>
-                </div>
-
-                <div class="col-12 d-flex gap-2 justify-content-end">
-                    <a href="<?= ROOT ?>/students" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Save</button>
-                </div>
-            </form>
+<?php
+$s = $student ?? [];
+$v = function ($key) use ($s) { return htmlspecialchars((string) ($s[$key] ?? "")); };
+include __DIR__ . "/../layouts/header.php";
+include __DIR__ . "/../layouts/sidebar.php";
+?>
+<div class="app-main">
+    <?php include __DIR__ . "/../layouts/navbar.php"; ?>
+    <main class="content-area">
+        <div class="page-heading">
+            <div><h2>Edit Student</h2><p>Update the selected student record.</p></div>
         </div>
-    </div>
-</main>
-</body>
-</html>
+
+        <section class="panel form-panel">
+            <div class="panel-header"><h3>Student information</h3></div>
+            <?php if (!empty($errors)): ?><div class="alert alert-danger mx-3 mt-3 mb-0"><strong>Please correct the following fields:</strong></div><?php endif; ?>
+            <form method="post" class="student-form" novalidate>
+                <div class="form-grid">
+                    <?php foreach ([
+                        "first_name" => ["First name", true],
+                        "middle_name" => ["Middle name", false],
+                        "last_name" => ["Last name", true],
+                        "suffix" => ["Suffix", false],
+                    ] as $field => $config): ?>
+                    <div class="form-field <?= !empty($errors[$field]) ? 'has-error' : '' ?>">
+                        <label for="<?= $field ?>"><?= $config[0] ?><?php if ($config[1]): ?> <span class="text-danger">*</span><?php endif; ?></label>
+                        <input class="form-control" id="<?= $field ?>" name="<?= $field ?>" type="text" maxlength="<?= $field === 'suffix' ? 20 : 100 ?>" value="<?= $v($field) ?>" <?= $config[1] ? 'required' : '' ?>>
+                        <?php if (!empty($errors[$field])): ?><small class="field-error"><?= htmlspecialchars($errors[$field]) ?></small><?php endif; ?>
+                    </div>
+                    <?php endforeach; ?>
+
+                    <div class="form-field <?= !empty($errors['sex']) ? 'has-error' : '' ?>">
+                        <label for="sex">Sex <span class="text-danger">*</span></label>
+                        <select class="form-select" id="sex" name="sex" required>
+                            <option value="" <?= $v('sex') === '' ? 'selected' : '' ?> disabled>Choose sex</option>
+                            <?php foreach ["Male", "Female"] as $option): ?><option value="<?= $option ?>" <?= $v('sex') === $option ? 'selected' : '' ?>><?= $option ?></option><?php endforeach; ?>
+                        </select>
+                        <?php if (!empty($errors['sex'])): ?><small class="field-error"><?= htmlspecialchars($errors['sex']) ?></small><?php endif; ?>
+                    </div>
+
+                    <div class="form-field <?= !empty($errors['birth_day']) ? 'has-error' : '' ?>">
+                        <label for="birth_day">Birth date <span class="text-danger">*</span></label>
+                        <input class="form-control" id="birth_day" name="birth_day" type="date" max="<?= date('Y-m-d') ?>" value="<?= $v('birth_day') ?>" required>
+                        <?php if (!empty($errors['birth_day'])): ?><small class="field-error"><?= htmlspecialchars($errors['birth_day']) ?></small><?php endif; ?>
+                    </div>
+                </div>
+                <div class="form-actions"><a class="btn btn-outline-secondary" href="<?= ROOT ?>/students">Cancel</a><button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Update Student</button></div>
+            </form>
+        </section>
+<?php include __DIR__ . "/../layouts/footer.php"; ?>
