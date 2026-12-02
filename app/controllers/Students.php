@@ -1,82 +1,118 @@
 <?php
+
 class Students extends Controller
 {
-    private function redirect($path = "")
-    {
-        header("Location: " . ROOT . "/students" . $path);
-        exit;
-    }
-
-    // Empty optional fields go in as NULL, not ""
     private function input()
     {
         $fields = ["first_name", "middle_name", "last_name", "suffix", "sex", "birth_day"];
-        $data = array_map("trim", array_intersect_key($_POST, array_flip($fields)));
-        foreach (["middle_name", "suffix"] as $k) {
-            if (($data[$k] ?? "") === "") $data[$k] = null;
+        $data = [];
+
+        foreach ($fields as $field) {
+            $data[$field] = is_string($_POST[$field] ?? null) ? trim($_POST[$field]) : "";
         }
+
+        foreach (["middle_name", "suffix"] as $field) {
+            if ($data[$field] === "") {
+                $data[$field] = null;
+            }
+        }
+
         return $data;
     }
 
     public function index()
     {
+        $search = is_string($_GET["search"] ?? null) ? trim($_GET["search"]) : "";
+        $student = new Student();
+
         $this->view("students/index", [
-            "students" => (new Student())->all(),
-            "title" => "Student List"
+            "title" => "Student Records",
+            "pageTitle" => "Student Records",
+            "students" => $student->search($search),
+            "search" => $search,
+            "flash" => $this->getFlash(),
         ]);
     }
 
     public function create()
     {
         $student = new Student();
-        $errors = array();
-        $old = array();
+        $errors = [];
+        $old = [];
 
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $old = $this->input();
             $errors = $student->validate($old);
-            if (!$errors) {
-                $student->insert($old);
-                $this->redirect();
+
+            if (empty($errors) && $student->insert($old)) {
+                $this->setFlash("success", "Student record created successfully.");
+                $this->redirect("/students");
             }
         }
 
         $this->view("students/create", [
             "title" => "Add Student",
+            "pageTitle" => "Add Student",
             "errors" => $errors,
-            "student" => $old
+            "student" => $old,
+            "flash" => null,
         ]);
     }
 
     public function update($id = null)
     {
-        $student = new Student();
-        $row = $student->find($id);
-        if (!$row) $this->redirect();
+        if (!ctype_digit((string) $id)) {
+            $this->setFlash("danger", "The requested student record was not found.");
+            $this->redirect("/students");
+        }
 
-        $errors = array();
+        $student = new Student();
+        $row = $student->find((int) $id);
+        if (!$row) {
+            $this->setFlash("danger", "The requested student record was not found.");
+            $this->redirect("/students");
+        }
+
+        $errors = [];
         if ($_SERVER["REQUEST_METHOD"] === "POST") {
-            $row = array_merge($row, $this->input());
-            $errors = $student->validate($row);
-            if (!$errors) {
-                $student->update($id, $row);
-                $this->redirect();
+            $submitted = $this->input();
+            $errors = $student->validate($submitted);
+
+            if (empty($errors) && $student->update((int) $id, $submitted)) {
+                $this->setFlash("success", "Student record updated successfully.");
+                $this->redirect("/students");
             }
+
+            $row = array_merge($row, $submitted);
         }
 
         $this->view("students/update", [
             "title" => "Edit Student",
+            "pageTitle" => "Edit Student",
             "errors" => $errors,
-            "student" => $row
+            "student" => $row,
+            "flash" => null,
         ]);
     }
 
     public function delete($id = null)
     {
-        // Only POST deletes, so a crawled/prefetched link can't wipe a record.
-        if ($_SERVER["REQUEST_METHOD"] === "POST") {
-            (new Student())->delete($id);
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            exit("Delete requests must use POST.");
         }
-        $this->redirect();
+
+        if (ctype_digit((string) $id)) {
+            $student = new Student();
+            if ($student->find((int) $id) && $student->delete((int) $id)) {
+                $this->setFlash("success", "Student record deleted successfully.");
+            } else {
+                $this->setFlash("danger", "The student record could not be deleted.");
+            }
+        } else {
+            $this->setFlash("danger", "Invalid student ID.");
+        }
+
+        $this->redirect("/students");
     }
 }

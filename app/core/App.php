@@ -1,33 +1,50 @@
 <?php
+
 class App
 {
     protected $controller = "Home";
     protected $method = "index";
-    protected $params = array();
+    protected $params = [];
 
     public function __construct()
     {
-        $URL = $this->getUrl();
-        $file = "../app/controllers/" . ucfirst($URL[0]) . ".php";
-        if (file_exists($file)) {
-            $this->controller = ucfirst($URL[0]);
-            unset($URL[0]);
-        }
-        require_once "../app/controllers/" . $this->controller . ".php";
-        $this->controller = new $this->controller();
-
-        if (isset($URL[1]) && is_callable([$this->controller, $URL[1]])) {
-            $this->method = $URL[1];
-            unset($URL[1]);
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
         }
 
-        $this->params = array_values($URL);
+        $url = $this->getUrl();
+        $controllerName = ucfirst($url[0] ?? "Home");
+        $controllerFile = __DIR__ . "/../controllers/" . $controllerName . ".php";
+
+        if (!file_exists($controllerFile)) {
+            $this->notFound();
+        }
+
+        require_once $controllerFile;
+        $this->controller = new $controllerName();
+        unset($url[0]);
+
+        if (isset($url[1]) && is_callable([$this->controller, $url[1]])) {
+            $this->method = $url[1];
+            unset($url[1]);
+        } elseif (isset($url[1])) {
+            $this->notFound();
+        }
+
+        $this->params = array_values($url);
         call_user_func_array([$this->controller, $this->method], $this->params);
     }
 
     private function getUrl()
     {
-        $url = isset($_GET["url"]) ? $_GET["url"] : "Home";
-        return explode("/", filter_var(trim($url, "/"), FILTER_SANITIZE_URL));
+        $url = $_GET["url"] ?? "Home";
+        $url = filter_var(trim($url, "/"), FILTER_SANITIZE_URL);
+        return $url === "" ? ["Home"] : explode("/", $url);
+    }
+
+    private function notFound()
+    {
+        http_response_code(404);
+        exit("Page not found.");
     }
 }
