@@ -1,7 +1,18 @@
-<?php include __DIR__ . "/../layouts/header.php"; ?>
-<?php include __DIR__ . "/../layouts/sidebar.php"; ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Records | <?= htmlspecialchars(APP_NAME) ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body>
+<aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span><span><?= htmlspecialchars(APP_NAME) ?></span></div>
+    <nav class="sidebar-nav"><a class="nav-link" href="<?= ROOT ?>/"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a><a class="nav-link active" href="<?= ROOT ?>/students"><i class="bi bi-person-lines-fill"></i><span>Student Records</span></a><a class="nav-link" href="<?= ROOT ?>/students/create"><i class="bi bi-person-plus-fill"></i><span>Add Student</span></a><span class="nav-link disabled-link"><i class="bi bi-gear-fill"></i><span>Settings</span></span></nav>
+</aside>
 <div class="app-main">
-    <?php include __DIR__ . "/../layouts/navbar.php"; ?>
+    <header class="topbar"><button class="icon-button sidebar-toggle" type="button" id="sidebarToggle"><i class="bi bi-list"></i></button><div class="topbar-title"><span class="breadcrumb-label">School Administration</span><h1>Student Records</h1></div><div class="profile-placeholder"><span class="profile-avatar">A</span><span class="profile-copy"><strong>Administrator</strong><small>School Office</small></span></div></header>
     <main class="content-area">
         <?php if (!empty($flash)): ?>
             <div class="alert alert-<?= htmlspecialchars($flash["type"]) ?> flash-message" role="alert">
@@ -64,4 +75,8 @@
                 </div>
             <?php endif; ?>
         </section>
-<?php include __DIR__ . "/../layouts/footer.php"; ?>
+    </main>
+</div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+</body>
+</html>
